@@ -52,6 +52,16 @@ public class Hand {
         return handType;
     }
 
+    @Override 
+    public String toString() {
+        String text = handType + "\n";
+        for (Card card : cards) {
+            text += card.toString() + ", ";
+        }
+        text = text.substring(0, text.length() - 2);
+        return text;
+    }
+
     public void calculateHand() {
         boolean pair = false;
         boolean twoPair = false;

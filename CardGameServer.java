@@ -71,10 +71,18 @@ public class CardGameServer {
         @Override
         public void run() {
             try {
-                BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream()));
-                PrintWriter writer = new PrintWriter(client.getOutputStream(),true);
-                String line = reader.readLine();
-                writer.println(line);
+                ObjectOutputStream oos = new ObjectOutputStream(client.getOutputStream());
+                ObjectInputStream ois = new ObjectInputStream(client.getInputStream());
+                
+                try {
+                    Packet p = (Packet) ois.readObject();
+                    if (p.COMMAND == Packet.CLIENT_ECHO_COMMAND) {
+                        oos.writeObject(p);
+                    }
+                } catch (Exception e) {
+                    oos.writeObject(new Packet(Packet.SERVER_PRINT_COMMAND,"ERROR: PACKET NOT RECIEVED"));
+                }
+                
             } catch (IOException e) {
                 e.printStackTrace();
             }

@@ -7,7 +7,7 @@ import java.net.Socket;
 
     Purdue University -- CS 193 -- Fall 2026
     @Author Julian Brown
-    @Version 11/27/2026
+    @Version 11/28/2026
 */
 
 public class CardGameClient {
@@ -29,10 +29,17 @@ public class CardGameClient {
         }
 
         try {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(client.getInputStream()));
-            PrintWriter writer = new PrintWriter(client.getOutputStream(),true);
-            writer.println(welcomeMessage);
-            System.out.println(reader.readLine());
+            ObjectOutputStream oos = new ObjectOutputStream(client.getOutputStream());
+            ObjectInputStream ois = new ObjectInputStream(client.getInputStream());
+            oos.writeObject(new Packet(Packet.CLIENT_ECHO_COMMAND, welcomeMessage));
+
+            try {
+                Packet p = (Packet) ois.readObject();
+                System.out.println(p.PAYLOAD);
+            } catch (Exception e) {
+                e.printStackTrace();
+                System.out.println("SERVER MESSAGE NOT RECIEVED");
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }

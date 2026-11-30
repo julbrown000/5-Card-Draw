@@ -15,18 +15,20 @@ public class Packet implements Serializable {
 
     // Tell the client their command was successful.
     public final static int SERVER_CONFIRM = 0;
-    // Print the payload in the client's terminal.
-    public final static int SERVER_PRINT_COMMAND = 1;
+    // Send cards and ask client what cards they want to redraw
+    public final static int SERVER_REDRAWS = 1;
     // Tells the client to wait for the server's next message and print the payload.
-    // Could use this multiple times in a row
-    public final static int SERVER_WAIT_COMMAND = 2;
+    public final static int SERVER_PRINT_COMMAND = 2;
+    // Send cards and ask client how much they want to bet
+    public final static int SERVER_BET = 3;
+    
 
     // Client attempting to join the server.
-    public final static int CLIENT_JOIN_ATTEMPT = 0;
+    public final static int CLIENT_JOIN_ATTEMPT = 1;
     // Client choosing to redraw cards.
-    public final static int CLIENT_REDRAWS = 1;
-    // Client choosing to leave.
-    public final static int CLIENT_LEAVE = 2;
+    public final static int CLIENT_REDRAWS = 2;
+    // Client choosing to bet.
+    public final static int CLIENT_BET = 3;
 
     public Packet(int COMMAND, String PAYLOAD) {
         this.COMMAND = COMMAND;

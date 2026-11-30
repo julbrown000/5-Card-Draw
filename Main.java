@@ -30,7 +30,7 @@ public class Main {
                 client.startClient();
             } else if (line.equals("3")) {
                 break;
-            } else if (line.equals("TEST")) { // this is a temporary function to test 2 connections on just one device
+            } else if (line.equals("TEST")) { // this is a function to test 2 connections on just one device
                 CardGameServer server = new CardGameServer();
                 Thread serverThread = new Thread(() -> {
                     server.startServer();

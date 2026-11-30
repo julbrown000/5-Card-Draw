@@ -36,63 +36,73 @@ public class CardGameClient {
                 String r = "";
                 while (true) {
                     Packet p = (Packet) ois.readObject();
+                    if (p.COMMAND != Packet.SERVER_BET) {
+                        System.out.println(p.PAYLOAD);
+                    }
                     if (p.COMMAND == Packet.SERVER_CONFIRM) {
                         if (r.equals("1")) {
                             break;
                         }
-                    } else if (p.COMMAND == Packet.SERVER_PRINT_COMMAND) {
-                        System.out.println(p.PAYLOAD);
-                    } else if (p.COMMAND == Packet.SERVER_WAIT_COMMAND) {
-                        System.out.println(p.PAYLOAD);
-                        while (true) { 
-                            p = (Packet) ois.readObject();
-                            System.out.println(p.PAYLOAD);
-                            if (p.COMMAND != Packet.SERVER_WAIT_COMMAND) {
-                                break;
+                    } else if (p.COMMAND == Packet.SERVER_BET) {
+                        while (true) {
+                            r = IO.readln("PLEASE INSERT WHAT YOUD LIKE TO BET.\n" +
+                            "CASH: " + p.PAYLOAD + "\n");
+                            try {
+                                int bet = Integer.parseInt(r);
+                                if (bet > 0 && bet <= Integer.parseInt(p.PAYLOAD)) {
+                                    oos.writeObject(new Packet(Packet.CLIENT_BET, r));
+                                    break;
+                                }
+                            } catch (Exception e) {
+                
                             }
+                            System.out.println("INVALID INPUT, PLEASE TRY AGAIN");
                         }
-                    }
-                    while (true) { 
-                        r = IO.readln("""
+                    } else if (p.COMMAND == Packet.SERVER_REDRAWS) {
+                        while (true) {
+                            r = IO.readln("""
                                       INSERT THE NUMBERS OF UP TO 3 CARDS YOU'D LIKE THE REDRAW
                                       COMMA SEPARATED, NO SPACES (Ex: 1,4,5)
                                       ENTER 0 IF YOU DON'T WANT TO REDRAW
                                       """);
-                        try {
-                            if (r.equals("0")) {
-                                oos.writeObject(new Packet(Packet.CLIENT_REDRAWS, r));
-                                break;
-                            }
-                            String[] numbers = r.split(",");
-                            if (numbers.length == 1) {
-                                int inputOne = Integer.parseInt(numbers[0]);
-                                if (inputOne > 0 && inputOne <= 5) {
+                            try {
+                                if (r.equals("0")) {
                                     oos.writeObject(new Packet(Packet.CLIENT_REDRAWS, r));
                                     break;
                                 }
-                            } else if (numbers.length == 2) {
-                                int inputOne = Integer.parseInt(numbers[0]);
-                                int inputTwo = Integer.parseInt(numbers[1]);
-                                if (inputOne > 0 && inputOne <= 5 &&
+                                String[] numbers = r.split(",");
+                                if (numbers.length == 1) {
+                                    int inputOne = Integer.parseInt(numbers[0]);
+                                    if (inputOne > 0 && inputOne <= 5) {
+                                        oos.writeObject(new Packet(Packet.CLIENT_REDRAWS, r));
+                                        break;
+                                    }
+                                } else if (numbers.length == 2) {
+                                    int inputOne = Integer.parseInt(numbers[0]);
+                                    int inputTwo = Integer.parseInt(numbers[1]);
+                                    if (inputOne > 0 && inputOne <= 5 &&
                                         inputTwo > 0 && inputTwo <= 5) {
-                                    oos.writeObject(new Packet(Packet.CLIENT_REDRAWS, r));
-                                    break;
+                                        oos.writeObject(new Packet(Packet.CLIENT_REDRAWS, r));
+                                        break;
+                                    }
+                                } else if (numbers.length == 3) {
+                                    int inputOne = Integer.parseInt(numbers[0]);
+                                    int inputTwo = Integer.parseInt(numbers[1]);
+                                    int inputThree = Integer.parseInt(numbers[2]);
+                                    if (inputOne > 0 && inputOne <= 5 &&
+                                            inputTwo > 0 && inputTwo <= 5 &&
+                                            inputThree > 0 && inputThree <= 5) {
+                                        oos.writeObject(new Packet(Packet.CLIENT_REDRAWS, r));
+                                        break;
+                                    }
                                 }
-                            } else if (numbers.length == 3) {
-                                int inputOne = Integer.parseInt(numbers[0]);
-                                int inputTwo = Integer.parseInt(numbers[1]);
-                                int inputThree = Integer.parseInt(numbers[2]);
-                                if (inputOne > 0 && inputOne <= 5 &&
-                                        inputTwo > 0 && inputTwo <= 5 &&
-                                        inputThree > 0 && inputThree <= 5) {
-                                    oos.writeObject(new Packet(Packet.CLIENT_REDRAWS, r));
-                                    break;
-                                }
-                            }
-                        } catch (Exception e) {
+                            } catch (Exception e) {
                 
+                            }
+                            System.out.println("INVALID INPUT, PLEASE TRY AGAIN");
                         }
-                        System.out.println("INVALID INPUT, PLEASE TRY AGAIN");
+                    } else if (p.COMMAND == Packet.SERVER_PRINT_COMMAND) {
+                        
                     }
                 }
             } catch (Exception e) {

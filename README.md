@@ -20,3 +20,6 @@ Future Plans:
 - [ ] Basic chatting features between players.
 - [ ] Allow for any amount of people to play.
 - [x] Allow players to bet: (Was initially in MVP scope, but always included to be in future according to Eisenhower Matrix)
+
+Brief Video:
+https://youtu.be/Nnx0_FUVoxM

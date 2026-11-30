@@ -6,7 +6,7 @@ import java.util.Random;
 
     Purdue University -- CS 193 -- Fall 2026
     @Author Julian Brown
-    @Version 11/28/2026
+    @Version 11/29/2026
 */
 
 public class Deck {
@@ -52,7 +52,7 @@ public class Deck {
         for (int i : cardIndexes) {
             while (true) { 
                 Random r = new Random();
-                int deckIndex = r.nextInt(53);
+                int deckIndex = r.nextInt(52);
                 if (cards[deckIndex] != null) {
                     handCards[i] = cards[deckIndex];
                     cards[deckIndex] = null;
@@ -60,26 +60,26 @@ public class Deck {
                 }
             }
         }
-        Hand newHand = new Hand(handCards, h.getOwner());
+        Hand newHand = new Hand(handCards);
         newHand.calculateHand();
         return newHand;
     }
 
-    public Hand dealHand(String owner) {
+    public Hand dealHand() {
         Card[] handCards = new Card[5];
         int index = 0;
 
         // Gets random cards from the deck and puts it in the hand.
         while (index < 5) {
             Random r = new Random();
-            int deckIndex = r.nextInt(53);
+            int deckIndex = r.nextInt(52);
             if (cards[deckIndex] != null) {
                 handCards[index] = cards[deckIndex];
                 cards[deckIndex] = null;
                 index++;
             }
         }
-        Hand h = new Hand(handCards, owner);
+        Hand h = new Hand(handCards);
         h.calculateHand();
         return h;
     }

@@ -4,16 +4,18 @@
 
     Purdue University -- CS 193 -- Fall 2026
     @Author Julian Brown
-    @Version 11/28/2026
+    @Version 11/29/2026
 */
 
 public class Hand {
     private final Card[] cards;
-    private final String owner;
 
     private String handType;
 
-    public Hand(Card[] cards, String owner) {
+    // Strength is based on handType used to compare hands
+    private int strength;
+
+    public Hand(Card[] cards) {
         // It's valuable to organize the cards in ascending order for checking the strength of the hand later.
         Card[] organizedCards = new Card[5];
         int lowestValueIndex = 0;
@@ -37,15 +39,10 @@ public class Hand {
         }
 
         this.cards = organizedCards;
-        this.owner = owner;
     }
 
     public Card[] getCards() {
         return cards;
-    }
-
-    public String getOwner() {
-        return owner;
     }
 
     public String getHandType() {
@@ -55,10 +52,12 @@ public class Hand {
     @Override 
     public String toString() {
         String text = handType + "\n";
+        int i = 0;
         for (Card card : cards) {
-            text += card.toString() + ", ";
+            i++;
+            text += i + ". "  + card.toString() + "\n";
         }
-        text = text.substring(0, text.length() - 2);
+        text = text.substring(0, text.length());
         return text;
     }
 
@@ -152,22 +151,40 @@ public class Hand {
 
         if (straight && flush) {
             handType = "Straight Flush";
+            strength = 8;
         } else if (fourOfAKind) {
             handType = "Four of a Kind";
+            strength = 7;
         } else if (fullHouse) {
             handType = "Full House";
+            strength = 6;
         } else if (flush) {
             handType = "Flush";
+            strength = 5;
         } else if (straight) {
             handType = "Straight";
+            strength = 4;
         } else if (threeOfAKind) {
             handType = "Three of a Kind";
+            strength = 3;
         } else if (twoPair) {
             handType = "Two Pair";
+            strength = 2;
         } else if (pair) {
             handType = "Pair";
+            strength = 1;
         } else {
             handType = "High Card";
+            strength = 0;
         }
+    }
+
+    public int compareTo(Hand other) {
+        if (strength > other.strength) {
+            return 1;
+        } else if (strength < other.strength) {
+            return -1;
+        } 
+        return 0;
     }
 }

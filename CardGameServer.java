@@ -32,6 +32,9 @@ public class CardGameServer {
     // This also may be the case with the "clients" ClientHandler array initially.
     private static final Object LOCK = new Object();
 
+    private int[] cash;
+    private static final int startingCash = 100;
+
     public CardGameServer() {
         running = true;
         clientAction = new String[lobbySize];
@@ -42,9 +45,9 @@ public class CardGameServer {
 
         try {
             server = new ServerSocket(PORT_NUMBER);
-            InetAddress boundAddress = server.getInetAddress();
 
-            // If bound to 0.0.0.0 (wildcard), get the actual local host IP
+            // Displays your server's IP so other users know what to input to join.
+            InetAddress boundAddress = server.getInetAddress();
             String ipAddress;
             if (boundAddress.isAnyLocalAddress()) {
                 ipAddress = InetAddress.getLocalHost().getHostAddress();
@@ -62,6 +65,7 @@ public class CardGameServer {
         //  which determines where in the client action array their information is stored.
         int clientIndex = 0;
         ClientHandler[] clients = new ClientHandler[lobbySize];
+        cash = new int[lobbySize];
 
         // Server will create connections with clients, then alert all clients to wait for the next message.
         // Updates all clients on how many are connected. 
@@ -76,11 +80,12 @@ public class CardGameServer {
                     synchronized (LOCK) {
                         clients[clientIndex] = clientHandler;
                         clientAction[clientIndex] = "JOINED";
+                        cash[clientIndex] = startingCash;
                     }
                     clientIndex++;
                     connections++;
                     for (int i = 0; i < clientIndex - 1; i++) {
-                        clients[i].oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, 
+                        clients[i].oos.writeObject(new Packet(Packet.SERVER_PRINT_COMMAND, 
                             "WAITING FOR PLAYERS " + connections + "/" + lobbySize));
                     }
                 } else {
@@ -96,7 +101,7 @@ public class CardGameServer {
             for (int i = 0; i < lobbySize; i++) {
                 ClientHandler clientHandler = clients[i];
                 try {
-                    clientHandler.oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, "READY TO START"));
+                    clientHandler.oos.writeObject(new Packet(Packet.SERVER_PRINT_COMMAND, "READY TO START"));
                 } catch (Exception e) {
 
                 }
@@ -114,7 +119,7 @@ public class CardGameServer {
                 ClientHandler clientHandler = clients[i];
                 clientHands[i] = serverDeck.dealHand();
                 try {
-                    clientHandler.oos.writeObject(new Packet(Packet.SERVER_PRINT_COMMAND, clientHands[i].toString()));
+                    clientHandler.oos.writeObject(new Packet(Packet.SERVER_REDRAWS, clientHands[i].toString()));
                 } catch (Exception e) {
 
                 }
@@ -160,7 +165,7 @@ public class CardGameServer {
                 clientHands[i].calculateHand();
                 clientAction[i] = "WAITING";
                 try {
-                    clients[i].oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, clientHands[i].toString()));
+                    clients[i].oos.writeObject(new Packet(Packet.SERVER_PRINT_COMMAND, clientHands[i].toString()));
                 } catch (Exception e) {
 
                 }
@@ -176,15 +181,47 @@ public class CardGameServer {
                 }
             }
 
+            // Asks clients for their bet.
+            for (int i = 0; i < lobbySize; i++) {
+                try {
+                    clients[i].oos.writeObject(new Packet(Packet.SERVER_BET, Integer.toString(cash[i])));
+                } catch (Exception e) {
+
+                }
+            }
+
+            // Waits for bets to finish.
+            index = 0;
+            while (running && index < lobbySize) { 
+                if (clientAction[index].equals("WAITING")) {
+                    try {
+                        Thread.sleep(1_000);
+                    } catch (Exception e) {
+
+                    }
+                } else {
+                    index++;
+                }
+            }
+
+            // Collects bets and stores them.
+            int[] bets = new int[lobbySize];
+            for (int i = 0; i < lobbySize; i++) {
+                bets[i] = Integer.parseInt(clientAction[i]);
+                clientAction[i] = "WAITING";
+            }
+
             // Shows everyone the winning hand and tells client if they won or not.
             for (int i = 0; i < lobbySize; i++) {
                 try {
                     if (i == winIndex) {
-                        clients[i].oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, "YOU WON!\nWINNINGHAND:\n"
-                         + clientHands[winIndex].toString()));
+                        cash[i] += bets[i];
+                        clients[i].oos.writeObject(new Packet(Packet.SERVER_PRINT_COMMAND, "YOU WON!\nWINNINGHAND:\n"
+                         + clientHands[winIndex].toString() + "\nCASH: " + cash[i] + "\n"));
                     } else {
-                        clients[i].oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, "YOU LOST!\nWINNINGHAND:\n"
-                         + clientHands[winIndex].toString()));
+                        cash[i] -= bets[i];
+                        clients[i].oos.writeObject(new Packet(Packet.SERVER_PRINT_COMMAND, "YOU LOST!\nWINNINGHAND:\n"
+                         + clientHands[winIndex].toString() + "\nCASH: " + cash[i] + "\n"));
                     }
                 } catch (Exception e) {
 
@@ -236,28 +273,20 @@ public class CardGameServer {
                             clientAction[clientIndex] = "WAITING";
                         }
                         if (lobbySize != connections) {
-                            oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, 
+                            oos.writeObject(new Packet(Packet.SERVER_PRINT_COMMAND, 
                                 "WAITING FOR PLAYERS " + connections + "/" + lobbySize));
                         }
                         while (true) { 
                             p = (Packet) ois.readObject();
-                            if (p.COMMAND == Packet.CLIENT_LEAVE) {
-                                synchronized(LOCK) {
-                                    clientAction[clientIndex] = "";
-                                }
-                                oos.writeObject(new Packet(Packet.SERVER_CONFIRM, "SUCCESS"));
-                                break;
-                            } else if (p.COMMAND == Packet.CLIENT_REDRAWS) {
+                            if (p.COMMAND == Packet.CLIENT_REDRAWS || p.COMMAND == Packet.CLIENT_BET) {
                                 synchronized(LOCK) {
                                     clientAction[clientIndex] = p.PAYLOAD;
                                 }
-                            } else {
-
                             }
                         }
                     }
                 } catch (Exception e) {
-                    oos.writeObject(new Packet(Packet.SERVER_PRINT_COMMAND,"ERROR: PACKET NOT RECIEVED"));
+                    oos.writeObject(new Packet(Packet.SERVER_REDRAWS,"ERROR: PACKET NOT RECIEVED"));
                 }
                 
             } catch (IOException e) {

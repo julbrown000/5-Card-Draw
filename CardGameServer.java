@@ -1,4 +1,5 @@
 import java.io.*;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -41,6 +42,16 @@ public class CardGameServer {
 
         try {
             server = new ServerSocket(PORT_NUMBER);
+            InetAddress boundAddress = server.getInetAddress();
+
+            // If bound to 0.0.0.0 (wildcard), get the actual local host IP
+            String ipAddress;
+            if (boundAddress.isAnyLocalAddress()) {
+                ipAddress = InetAddress.getLocalHost().getHostAddress();
+            } else {
+                ipAddress = boundAddress.getHostAddress();
+            }
+            System.out.println("IP: " + ipAddress);
         } catch (IOException e) {
             e.printStackTrace();
             System.out.println("Server Failed to Start");
@@ -169,10 +180,10 @@ public class CardGameServer {
             for (int i = 0; i < lobbySize; i++) {
                 try {
                     if (i == winIndex) {
-                        clients[i].oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, "YOU WON!\nWINNINGHAND:"
+                        clients[i].oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, "YOU WON!\nWINNINGHAND:\n"
                          + clientHands[winIndex].toString()));
                     } else {
-                        clients[i].oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, "YOU LOST!\nWINNINGHAND:"
+                        clients[i].oos.writeObject(new Packet(Packet.SERVER_WAIT_COMMAND, "YOU LOST!\nWINNINGHAND:\n"
                          + clientHands[winIndex].toString()));
                     }
                 } catch (Exception e) {

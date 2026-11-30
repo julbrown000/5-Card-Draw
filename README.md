@@ -10,13 +10,13 @@ Simply download the folder, and run the main with any java program (I personally
 When running the program, the terminal will state any instructions so just type the number according to the options. 
 
 MVP Scope: (COMPLETED)
-- [x]Network allowing communication with opponent.
-- [x]Card Class allowing for the creation of Card Objects to be used throughout the program.
-- [x]Program that decides strength of card hands and determines a winner.
+- [x] Network allowing communication with opponent.
+- [x] Card Class allowing for the creation of Card Objects to be used throughout the program.
+- [x] Program that decides strength of card hands and determines a winner.
 
 Future Plans:
 - [ ] GUI elements rather than only using the terminal.
 - [ ] Images for cards to provide visuals and make the game more engaging.
 - [ ] Basic chatting features between players.
 - [ ] Allow for any amount of people to play.
-- [x]Allow players to bet: (Was initially in MVP scope, but always included to be in future according to Eisenhower Matrix)
+- [x] Allow players to bet: (Was initially in MVP scope, but always included to be in future according to Eisenhower Matrix)
